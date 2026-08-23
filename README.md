@@ -23,13 +23,24 @@ resolves deep-link callbacks against it, and a mismatch fails silently.
 
 ```
 src/
-  app/       expo-router routes; _layout.tsx wires every provider
-  lib/       env · axios · auth-client · toast · query-client
-  hooks/     use-color-scheme · use-theme
-  constants/ theme.ts
-  store/     auth.store.ts (Better Auth flows: email, OTP, reset)
-  types/     shared types
+  app/              expo-router routes only — thin, imports from features/
+  features/<name>/  everything one feature owns: screens, hooks, store, types
+  lib/              cross-cutting infra: env · axios · auth-client · toast · query-client
+  components/ui/    shared primitives, once two features need the same one
+  hooks/            cross-cutting hooks (use-color-scheme, use-theme)
+  constants/        theme.ts
 ```
+
+Features are **co-located folders**, mirroring the backend's `modules/<domain>/`
+— same `<domain>.<layer>.ts` naming. `auth` ships as the worked example
+(`auth.store.ts`, `auth.types.ts`); copy its shape for the next one.
+
+A file only leaves its feature when a *second* feature needs it. Resist
+promoting to `components/ui/` on the first use — a shared component with one
+caller is just a component in the wrong folder.
+
+`lib/` stays flat because it is infrastructure every feature consumes, the same
+reason the backend keeps `lib/` and `config/` outside `modules/`.
 
 `src/lib/env.ts` is the single source for the API base URL and **throws at
 import** when `EXPO_PUBLIC_API_BASE_URL` is unset — Metro inlines

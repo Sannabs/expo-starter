@@ -1,6 +1,5 @@
-import { Platform } from "react-native";
 import { create } from "zustand";
-import { User } from "@/types/user";
+import { User } from "./auth.types";
 import { axiosInstance } from "@/lib/axios";
 import { toast } from "@/lib/toast";
 import { authClient } from "@/lib/auth-client";
