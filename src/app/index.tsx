@@ -1,17 +1,24 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/ui/themed-text';
+import { ThemedView } from '@/components/ui/themed-view';
+import { Spacing } from '@/constants/theme';
 import { toast } from '@/lib/toast';
 
-export default function Index() {
+export default function Home() {
   return (
-    <View className="flex-1 items-center justify-center gap-4 bg-white dark:bg-black">
-      <ThemedText type="subtitle">Expo Starter</ThemedText>
-      <Pressable
-        className="rounded-full bg-black px-6 py-3 dark:bg-white"
-        onPress={() => toast.success('Toaster is wired up')}>
-        <Text className="font-medium text-white dark:text-black">Test toast</Text>
+    <ThemedView style={styles.screen}>
+      <ThemedText type="subtitle">Home</ThemedText>
+      <Pressable onPress={() => toast.success('Toaster is wired up')}>
+        <ThemedView type="backgroundElement" style={styles.button}>
+          <ThemedText type="smallBold">Test toast</ThemedText>
+        </ThemedView>
       </Pressable>
-    </View>
+    </ThemedView>
   );
 }
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.three },
+  button: { paddingVertical: Spacing.two, paddingHorizontal: Spacing.five, borderRadius: Spacing.five },
+});

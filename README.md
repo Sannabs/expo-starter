@@ -27,6 +27,7 @@ src/
   features/<name>/     that feature's logic: hooks, store, types
   components/<name>/   that feature's UI
   components/ui/       domain-agnostic primitives (themed-text, themed-view)
+  components/navigation/  app shell — native tabs, with a web variant
   lib/                 cross-cutting infra: env · axios · auth-client · toast · query-client
   hooks/               cross-cutting hooks (use-color-scheme, use-theme)
   constants/           theme.ts
@@ -46,6 +47,12 @@ twelve files named `hooks.ts` find nothing.
 `components/ui/`, and `hooks/` only. When two features need the same thing, it
 moves up into one of those — that promotion is the only sanctioned path, and
 skipping it is how this layout quietly rots back into a flat one.
+
+`components/navigation/app-tabs.tsx` uses `NativeTabs` from
+`expo-router/unstable-native-tabs` — real platform tab bars, not a JS
+reimplementation. The `.web.tsx` sibling swaps in `expo-router/ui` tabs, since
+`NativeTabs` has no web equivalent. Metro picks the variant per platform; the
+import site never changes. Tab icons live in `assets/images/tabIcons/`.
 
 Don't add `index.ts` barrels to feature folders. They buy nothing, invite
 circular imports, and hurt Metro's tree-shaking. Import the file directly.
