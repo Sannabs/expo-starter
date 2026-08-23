@@ -43,6 +43,11 @@ with a feature you deleted.
 The prefixed filenames are deliberate. `Cmd+P "ferry.hooks"` finds one file;
 twelve files named `hooks.ts` find nothing.
 
+Server state lives in TanStack Query hooks beside its feature —
+`features/auth/auth.hooks.ts` is the worked example, with the query keys in the
+same file as the hooks and invalidations that use them. Never fetch server data
+inside a Zustand store; Zustand is for auth/UI/draft state only.
+
 `use-debounce` is the reference for what belongs in `hooks/`: it works in an app
 that has no domains at all. Pair it with a search input before passing the value
 to a query hook — debounce the input, reset `page` to `1`, and the query key
