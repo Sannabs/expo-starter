@@ -29,7 +29,7 @@ src/
   components/ui/       domain-agnostic primitives (themed-text, themed-view)
   components/navigation/  app shell — native tabs, with a web variant
   lib/                 cross-cutting infra: env · axios · auth-client · toast · query-client
-  hooks/               cross-cutting hooks (use-color-scheme, use-theme)
+  hooks/               cross-cutting hooks (use-color-scheme, use-theme, use-debounce)
   constants/           theme.ts
 ```
 
@@ -42,6 +42,12 @@ with a feature you deleted.
 
 The prefixed filenames are deliberate. `Cmd+P "ferry.hooks"` finds one file;
 twelve files named `hooks.ts` find nothing.
+
+`use-debounce` is the reference for what belongs in `hooks/`: it works in an app
+that has no domains at all. Pair it with a search input before passing the value
+to a query hook — debounce the input, reset `page` to `1`, and the query key
+changes once instead of once per keystroke. A hook that names a domain
+(`useFerries`) goes in that feature instead.
 
 **Features never import from each other.** They import from `lib/`,
 `components/ui/`, and `hooks/` only. When two features need the same thing, it
