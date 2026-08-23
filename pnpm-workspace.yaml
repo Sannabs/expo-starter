@@ -1,0 +1,13 @@
+networkConcurrency: 3
+fetchTimeout: 600000
+fetchRetries: 5
+
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+
+# NativeWind's babel plugin injects `react-native-css-interop/jsx-runtime` into
+# app files, so it must resolve from the app's own node_modules.
+publicHoistPattern:
+  - '*react-native-css-interop*'
