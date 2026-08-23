@@ -23,21 +23,32 @@ resolves deep-link callbacks against it, and a mismatch fails silently.
 
 ```
 src/
-  app/              expo-router routes only — thin, imports from features/
-  features/<name>/  everything one feature owns: screens, hooks, store, types
-  lib/              cross-cutting infra: env · axios · auth-client · toast · query-client
-  components/ui/    shared primitives, once two features need the same one
-  hooks/            cross-cutting hooks (use-color-scheme, use-theme)
-  constants/        theme.ts
+  app/                 expo-router routes only — thin, imports from features/
+  features/<name>/     that feature's logic: hooks, store, types
+  components/<name>/   that feature's UI
+  components/ui/       domain-agnostic primitives (themed-text, themed-view)
+  lib/                 cross-cutting infra: env · axios · auth-client · toast · query-client
+  hooks/               cross-cutting hooks (use-color-scheme, use-theme)
+  constants/           theme.ts
 ```
 
-Features are **co-located folders**, mirroring the backend's `modules/<domain>/`
-— same `<domain>.<layer>.ts` naming. `auth` ships as the worked example
-(`auth.store.ts`, `auth.types.ts`); copy its shape for the next one.
+Logic is co-located per feature, mirroring the backend's `modules/<domain>/`
+with the same `<domain>.<layer>.ts` naming — `auth` ships as the worked example
+(`auth.store.ts`, `auth.types.ts`). UI lives under `components/`, **subfoldered
+by the same feature name**. A flat `components/` is the thing to avoid: at fifty
+files you can no longer tell which screen owns what, or which components died
+with a feature you deleted.
 
-A file only leaves its feature when a *second* feature needs it. Resist
-promoting to `components/ui/` on the first use — a shared component with one
-caller is just a component in the wrong folder.
+The prefixed filenames are deliberate. `Cmd+P "ferry.hooks"` finds one file;
+twelve files named `hooks.ts` find nothing.
+
+**Features never import from each other.** They import from `lib/`,
+`components/ui/`, and `hooks/` only. When two features need the same thing, it
+moves up into one of those — that promotion is the only sanctioned path, and
+skipping it is how this layout quietly rots back into a flat one.
+
+Don't add `index.ts` barrels to feature folders. They buy nothing, invite
+circular imports, and hurt Metro's tree-shaking. Import the file directly.
 
 `lib/` stays flat because it is infrastructure every feature consumes, the same
 reason the backend keeps `lib/` and `config/` outside `modules/`.
