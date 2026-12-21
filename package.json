@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "dependencies": {
     "@better-auth/expo": "^1.7.1",
+    "@expo-google-fonts/roboto": "^0.4.3",
     "@expo/ui": "~58.2.0",
     "@expo/vector-icons": "^15.1.1",
     "@gorhom/bottom-sheet": "^5.2.14",
