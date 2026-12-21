@@ -1,23 +1,81 @@
 # Expo Starter
 
-Expo SDK 57 · Expo Router · NativeWind 4 · TanStack Query 5 · Better Auth · Zustand · sonner-native.
+Expo SDK 58 · Expo Router · NativeWind 4 · TanStack Query 5 · Better Auth · Zustand · sonner-native · Roboto embedded with the expo-font plugin · pnpm.
 
 ## Setup
 
+The app needs a development build. Expo Go can't load the embedded fonts.
+
 ```bash
 pnpm install
-cp .env.example .env.local   # point EXPO_PUBLIC_API_BASE_URL at your API
-pnpm start
+cp .env.example .env.local       # point EXPO_PUBLIC_API_BASE_URL at your API
+pnpm expo run:ios --device       # build with Xcode and install on a cabled iPhone
+pnpm expo run:android --device   # same for Android (needs the Android SDK)
+pnpm expo start                  # day to day, once the dev build is on the phone
 ```
 
 The backend prints its LAN URL on boot — use that value on a physical device,
 not `localhost`.
 
+Rebuild after adding a package with native code, or after changing plugins or
+fonts in `app.json`. JavaScript changes reload without a rebuild.
+
 ## Rename before you build
 
-`app.json` ships as `expo-starter` / scheme `expostarter`. Change `name`, `slug`
-and `scheme`, then mirror the scheme in `src/lib/auth-client.ts` — Better Auth
-resolves deep-link callbacks against it, and a mismatch fails silently.
+- `app.json` ships as `expo-starter` / scheme `expostarter`. Change `name`,
+  `slug` and `scheme`, then mirror the scheme in `src/lib/auth-client.ts` —
+  Better Auth resolves deep-link callbacks against it, and a mismatch fails
+  silently.
+- There is no bundle ID or Android package yet. The first `expo run:ios|android`
+  asks for one and writes it into `app.json`. Use a `.dev` suffix for
+  development builds so the production ID stays free for the client's own
+  store account.
+- There is no EAS project. Run `pnpm dlx eas-cli@latest init` once; it adds
+  `owner` and `extra.eas.projectId` to `app.json`. Never copy those from
+  another app — builds go to whichever project the ID names.
+
+## Fonts
+
+Roboto 400/500/700 is a placeholder. Each weight is its own family, named the
+same on iOS (PostScript name) and Android (expo-font family), so a face never
+depends on `fontWeight` resolving across platforms. To swap it, change all
+four together:
+
+1. `pnpm expo install @expo-google-fonts/<font>` and remove Roboto.
+2. The `expo-font` plugin paths and family names in `app.json`.
+3. `fontFamily` in `tailwind.config.js` (`font-sans`, `font-sans-medium`, `font-sans-bold`).
+4. `Fonts` in `src/constants/theme.ts`, which `ThemedText` reads.
+
+Then rebuild — fonts are native, not JavaScript.
+
+`metro.config.js` sets NativeWind's `inlineRem` to 16 (its native default is
+14), so Tailwind spacing stays on the 4px grid: `p-1` = 4, `p-4` = 16.
+
+## EAS builds
+
+`eas.json` holds the development profiles. Run the CLI as
+`pnpm dlx eas-cli@latest`.
+
+```bash
+pnpm dlx eas-cli@latest device:create                                         # once per iPhone: register it for internal builds
+pnpm dlx eas-cli@latest build -p ios --profile development                    # cloud build, install from the QR code
+pnpm dlx eas-cli@latest build -p ios --profile development --local            # same build on this Mac with Xcode, no build minutes
+pnpm dlx eas-cli@latest build -p ios --profile development-simulator --local  # simulator build
+pnpm dlx eas-cli@latest build -p android --profile development                # APK, install from the QR code
+```
+
+- Install a local `.ipa` by dragging it onto the phone in Xcode → Window →
+  Devices and Simulators.
+- The iPhone needs Settings → Privacy & Security → Developer Mode turned on.
+
+## Checks
+
+```bash
+pnpm exec tsc --noEmit
+pnpm dlx expo-doctor
+```
+
+ESLint isn't set up yet. The first `pnpm expo lint` installs it.
 
 ## Layout
 
